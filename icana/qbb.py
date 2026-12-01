@@ -49,7 +49,7 @@ def lce_map(det, step=5.0, rmax=490.0):
         np.savez(fn, xs=xs, m=m, n_bad=len(errors))
     centre = m[len(xs) // 2, len(xs) // 2]
     f = RegularGridInterpolator((xs, xs), m / centre, bounds_error=False, fill_value=np.nan)
-    return lambda x, y: f(np.column_stack([np.ravel(x), np.ravel(y)]))
+    return lambda x, y: f(np.column_stack([np.ravel(a) for a in np.broadcast_arrays(x, y)]))
 
 
 def kr_map(det, gain, tau_us, sample="20250626_Next100_50Kev_ELoff_Kr", step=20.0, rmax=490.0, min_events=50):
@@ -75,7 +75,7 @@ def kr_map(det, gain, tau_us, sample="20250626_Next100_50Kev_ELoff_Kr", step=20.
         m[g.index.get_level_values(0), g.index.get_level_values(1)] = g["median"].values / centre
         np.savez(fn, xs=xs, m=m, n_events=len(dst), centre=centre)
     f = RegularGridInterpolator((xs, xs), m, bounds_error=False, fill_value=np.nan)
-    return lambda x, y: f(np.column_stack([np.ravel(x), np.ravel(y)]))
+    return lambda x, y: f(np.column_stack([np.ravel(a) for a in np.broadcast_arrays(x, y)]))
 
 
 def kr_centre(det, gain, tau_us, step=20.0):
