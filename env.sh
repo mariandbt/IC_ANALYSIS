@@ -6,7 +6,7 @@ export IC_ENV=IC-3.8-2024-06-08
 
 _ica_u=$-; set +u                                  # conda scripts fail under set -u
 source "$HOME/miniconda/etc/profile.d/conda.sh"
-conda activate "$IC_ENV"
+conda activate "/scratch/marian/envs/$IC_ENV"   # envs on /scratch since 2026-12-02 (home file limit)
 [[ $_ica_u == *u* ]] && set -u; unset _ica_u
 
 export ICTDIR="$ICA_ROOT/external/IC"
