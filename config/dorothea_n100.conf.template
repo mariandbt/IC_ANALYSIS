@@ -1,0 +1,40 @@
+# dorothea, NEXT-100 settings, upstream IC (Kr point-like events -> kDST for zemrude's 3D map).
+# Values: NEXT-100 Kr template (gondiaz/NEXT100-0nubb-analysis, ic_processing/templates/kr/dorotheaTemplate.conf,
+# copy in LaTex/_backstage/notes/next100_configs/kr/), except the barycentre threshold: 10 pes from the NEXT-100 Kr paper
+# (arXiv:2511.01710, sec. 3.2: "Only SiPMs with a response above 10 pe are considered"; Marian's choice 2026-12-02).
+# drift_v: 1 mm/us as our detsim (the template has 0.84 for its own simulation).
+# Placeholders: @IN@ @OUT@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+run_number  = 0
+detector_db = 'next100'      # SiPM plane of next100fibers = next100 (3584 SiPMs, same ids and positions)
+print_mod   = 10000
+event_range = all
+
+drift_v     = 1 * mm / mus
+
+s1_nmin     =    1
+s1_nmax     =    5
+s1_emin     =    5 * pes
+s1_emax     =  100 * pes
+s1_wmin     =   75 * ns
+s1_wmax     =  500 * ns
+s1_hmin     =    2 * pes
+s1_hmax     =  100 * pes
+s1_ethr     =    0 * pes
+s2_nmin     =    1
+s2_nmax     =    5
+s2_emin     =  100 * pes
+s2_emax     =  1e9 * pes
+s2_wmin     =  0.5 * mus
+s2_wmax     = 1000 * mus
+s2_hmin     =  100 * pes
+s2_hmax     =  1e9 * pes
+s2_ethr     =    0 * pes
+s2_nsipmmin =    1
+s2_nsipmmax = 3000
+
+global_reco_algo   = barycenter
+global_reco_params = dict(Qthr = 10 * pes)
+sipm_charge_type   = raw

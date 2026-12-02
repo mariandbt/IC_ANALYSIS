@@ -17,13 +17,25 @@ ica_setup () {
   KR_SAMPLE=${ICA_KR_SAMPLE:-20250626_Next100_50Kev_ELoff_Kr}
   MAP="$ICA_OUT/icaros/$DET/g$EL_GAIN/$KR_SAMPLE.map.h5"
   [ -f "$ICA_STORE/icaros/$DET/g$EL_GAIN/$KR_SAMPLE.map.h5" ] && MAP="$ICA_STORE/icaros/$DET/g$EL_GAIN/$KR_SAMPLE.map.h5"
+  # PSF (eutropia, from the Kr hits of sophronia_psf), used by beersheba.
+  PSF="$ICA_OUT/eutropia/$DET/g$EL_GAIN/$KR_SAMPLE.eutropia.h5"
+  [ -f "$ICA_STORE/eutropia/$DET/g$EL_GAIN/$KR_SAMPLE.eutropia.h5" ] && PSF="$ICA_STORE/eutropia/$DET/g$EL_GAIN/$KR_SAMPLE.eutropia.h5"
+  # 3D Kr map (zemrude_n100, tools/zemrude.sh) used by sophronia_n100.
+  MAP3D="$ICA_OUT/zemrude_n100/$DET/g$EL_GAIN/$KR_SAMPLE.map3d.h5"
+  [ -f "$ICA_STORE/zemrude_n100/$DET/g$EL_GAIN/$KR_SAMPLE.map3d.h5" ] && MAP3D="$ICA_STORE/zemrude_n100/$DET/g$EL_GAIN/$KR_SAMPLE.map3d.h5"
+  IC_CITY=${CITY%_psf}; IC_CITY=${IC_CITY%_n100}   # sophronia_psf, dorothea_n100... run the IC city before the suffix
+  [[ $CITY == *_n100 ]] && source "$ICA_ROOT/env_master.sh"   # *_n100: upstream IC, NEXT-100 settings
   case $CITY in
     detsim)   IN_PATTERN="$NEXUS_DIR/$SUB/${SAMPLE}_@I@.next.h5" ;;
     hypathia) IN_PATTERN="$(ica_root detsim)/detsim/$DET/g$EL_GAIN/${SAMPLE}_@I@.detsim.h5" ;;
     dorothea) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
     sophronia) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
     esmeralda) IN_PATTERN="$(ica_root sophronia)/sophronia/$DET/g$EL_GAIN/${SAMPLE}_@I@.sophronia.h5" ;;
-    *) echo "city must be detsim, hypathia, dorothea, sophronia or esmeralda"; return 1;;
+    beersheba) IN_PATTERN="$(ica_root sophronia)/sophronia/$DET/g$EL_GAIN/${SAMPLE}_@I@.sophronia.h5" ;;
+    sophronia_psf) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
+    dorothea_n100) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
+    sophronia_n100) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
+    *) echo "city must be detsim, hypathia, dorothea, sophronia, esmeralda, beersheba, sophronia_psf, dorothea_n100 or sophronia_n100"; return 1;;
   esac
   OUT_DIR="$ICA_OUT/$CITY/$DET/g$EL_GAIN"
   OUT_PATTERN="$OUT_DIR/${SAMPLE}_@I@.$CITY.h5"

@@ -1,0 +1,73 @@
+# zemrude, NEXT-100 3D Kr map (upstream IC). Base: $ICDIR/config/zemrude_mc.conf (IC 939200b5). Changes, and why:
+#  - files_in: our dorothea_n100 kDSTs filtered to one S1-S2 pair (NEXT-100 Kr paper; tools/kdst_single_pair.py)
+#  - xy_nbins 100, dt_nbins 10: Maneiro2026 ("100 x 100 x 10 bins"); same as zemrude_mc. Validation maps (half of
+#    the Kr files) use xy_nbins 50 (Marian's choice: ~15 events per voxel per half at 100 x 100 x 10)
+#  - min_events 25 (zemrude_mc: 40): Marian's choice, ~25 events per voxel with our 1.9 M Kr events (NEXT-100 data ~30)
+#  - norm_method mean_region_anode, +-100 mm: closest IC option to Maneiro2026 (first z slice, R < 100 mm);
+#    the keV energy does not depend on it (E = S2 / S0(voxel) * 41.55 keV)
+#  - S2e_range: zemrude_mc (1000, 20000) is 0.12-2.4 x its Kr peak (~8500 pe); same relative window for our peaks
+#    (Marian's choice): @S2E_LOW@ - @S2E_HIGH@ pes
+#  - dtbins_dv: drift-velocity fit around the cathode; our cathode is at ~1187 us (1187 mm at 1 mm/us), outside
+#    zemrude_mc's 1200-1400, so the window is moved to 1100-1300 us (used only for the time-evolution table)
+#  - plot ranges for S2e scaled the same way (control plots only)
+# Placeholders: @IN@ @OUT@ @PLOTS@ @S2E_LOW@ @S2E_HIGH@ @S2E_PLOT_LOW@ @S2E_PLOT_HIGH@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+event_range = all
+run_number  = 0
+detector_db = 'next100'
+pre_map     = '@PREMAP@'   # as zemrude_mc; only used for the X-ray cut (off)
+norm_method = mean_region_anode
+xy_params   = dict(x_low = -100, x_high = 100, y_low = -100, y_high = 100)
+# ------ Selection parameters (zemrude_mc) ------
+dtrms2_low = lambda dt: -0.7 * np.ones_like(dt)
+dtrms2_upp = lambda dt: 999998000002.0 * np.ones_like(dt)
+dtrms2_cen = lambda dt: 0.0 * (dt-20)
+low_xrays  = 0
+high_xrays = 1e6
+low_S2t    = 0
+high_S2t   = 1e12
+R_max      = 500
+low_DT     = 20
+high_DT    = 1187       # Maneiro2026 cut 20-1350 us = anode to cathode in NEXT-100 data; our cathode is at 1187 us (1 mm/us) - Marian 2026-12-02
+low_nsipm  = 0
+high_nsipm = 1000
+# ------ Create map parameters ------
+xy_range     = (-500, 500)
+dt_range     = (20, 1187)   # same physical range as Maneiro2026 (anode to cathode), 10 bins of ~117 us
+xy_nbins     = @XY_NBINS@
+dt_nbins     = 10
+S2e_range    = (@S2E_LOW@, @S2E_HIGH@)
+fit_function = gaussian
+min_events   = 25
+nbins        = 100
+# ------ Time evolution parameters (zemrude_mc, except dtbins_dv) ------
+slice_hours = 1e12
+x0          = 0
+y0          = 0
+shape       = circle
+shape_size  = 100
+dtbins_dv   = np.linspace(1100, 1300)
+s1_DTrange  = (1000, 1350)
+bins_Ec     = np.linspace(20, 60, 101)
+error       = False
+# ------ Control plots (zemrude_mc; S2e ranges scaled) ------
+plots_out     = '@PLOTS@'
+ebins1        = np.linspace(0, 50, 101)
+ns1bins       = np.linspace(0, 10, 10)
+s1hbins       = np.linspace(0, 20, 100)
+s1wbins       = np.linspace(50, 1000, 20)
+ebins2        = np.linspace(@S2E_PLOT_LOW@, @S2E_PLOT_HIGH@, 51)
+ns2bins       = np.linspace(0, 20, 20)
+s2hbins       = np.linspace(0, 3e3, 100)
+s2qbins       = np.linspace(0, 1.5e3, 100)
+qmaxbins      = np.linspace(0, 300, 100)
+s2wbins       = np.linspace(0, 60, 100)
+dtbins2       = np.linspace(0, 1400, 51)
+high_S2e      = @S2E_PLOT_HIGH@
+low_S2e       = @S2E_PLOT_LOW@
+bins          = 100
+dtr2_bins     = (20, 20)
+statistic     = 'mean'
+xy_range_plot = np.linspace(-500, 500, 100)

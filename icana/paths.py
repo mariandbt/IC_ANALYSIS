@@ -15,7 +15,7 @@ EL_GAIN = int(os.environ.get("EL_GAIN", 1050))   # same default as env.sh (the J
 # Layout, the same on /data (ICA_STORE) and /scratch (ICA_OUT):
 #     IC_ANALYSIS/<city>/<det>/g<gain>/<sample>_<file>[_<chunk>].<city>.h5
 #     city = detsim, hypathia, dorothea, sophronia, esmeralda;  det = fibers, pmts;  gain = 1050 (new runs), 365 (2025 runs)
-CITIES, DETECTORS = ("detsim", "hypathia", "dorothea", "sophronia", "esmeralda"), ("fibers", "pmts")
+CITIES, DETECTORS = ("detsim", "hypathia", "dorothea", "sophronia", "esmeralda", "beersheba", "sophronia_psf", "eutropia", "dorothea_n100", "sophronia_n100", "zemrude_n100"), ("fibers", "pmts")
 
 def files(city, det, gain, sample, file=None):
     """All files of one run, sorted by file and chunk. /data first; /scratch adds files not copied to /data yet.

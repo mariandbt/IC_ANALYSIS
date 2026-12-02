@@ -44,11 +44,11 @@ OUT=${OUT_PATTERN//@I@/$U}
 [ -f "$OUT" ] && [ -z "${ICA_FORCE:-}" ] && { echo "task $i: $OUT exists, skipping"; exit 0; }
 mkdir -p "$OUT_DIR" work/configs
 CONF=work/configs/${SAMPLE}_${DET}_g${EL_GAIN}_${CITY}_${U}.conf      # kept for provenance (IC also stores it in the output)
-sed -e "s|@IN@|$IN|" -e "s|@OUT@|$OUT.part|" -e "s|@DETECTOR_DB@|$DB|" -e "s|@S2_TABLE@|$S2|" -e "s|@EL_GAIN@|$EL_GAIN|" -e "s|@EVENT_RANGE@|$ER|" -e "s|@MAP@|$MAP|" \
+sed -e "s|@IN@|$IN|" -e "s|@OUT@|$OUT.part|" -e "s|@DETECTOR_DB@|$DB|" -e "s|@S2_TABLE@|$S2|" -e "s|@EL_GAIN@|$EL_GAIN|" -e "s|@EVENT_RANGE@|$ER|" -e "s|@MAP@|$MAP|" -e "s|@PSF@|$PSF|" -e "s|@MAP3D@|$MAP3D|" \
     config/$CITY.conf.template > "$CONF"
 echo "task $t (file $i, chunk ${c:-none}, events $ER): $CITY $DET  $IN -> $OUT  (IC $(git -C "$ICTDIR" rev-parse --short HEAD), node $(hostname))"
 
-city $CITY "$CONF"
+city ${IC_CITY:-$CITY} "$CONF"
 
 python -c "import tables, sys; tables.open_file(sys.argv[1]).close()" "$OUT.part"   # readable?
 mv "$OUT.part" "$OUT"

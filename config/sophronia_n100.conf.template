@@ -1,0 +1,44 @@
+# sophronia, NEXT-100 settings, upstream IC (0nubb PMaps -> hits corrected with the 3D Kr map).
+# Sources: [T] NEXT-100 template penthesileaTemplate.conf (gondiaz/NEXT100-0nubb-analysis, copy in
+# LaTex/_backstage/notes/next100_configs/); [M] Maneiro2026 sec. 3.2; [IC] upstream config/sophronia.conf default.
+# Placeholders: @IN@ @OUT@ @MAP3D@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+run_number  = 0
+detector_db = 'next100'       # SiPM plane of next100fibers = next100 (3584 SiPMs, same ids and positions)
+print_mod   = 50
+event_range = all
+
+drift_v = 1 * mm / mus        # our detsim
+
+s1_params = dict(             # [T]
+    s1_nmin =    1      , s1_nmax =    5      ,
+    s1_emin =    5 * pes, s1_emax =  1e4 * pes,
+    s1_wmin =   75 * ns , s1_wmax =    2 * mus,
+    s1_hmin =    2 * pes, s1_hmax =  1e4 * pes,
+    s1_ethr =    0 * pes)
+
+s2_params = dict(             # [T]; NS1 = NS2 = 1 [M] is applied in the analysis, not here
+    s2_nmin     =    1      , s2_nmax     =    5      ,
+    s2_emin     =  100 * pes, s2_emax     =  1e9 * pes,
+    s2_wmin     =  0.5 * mus, s2_wmax     = 1000 * mus,
+    s2_hmin     =  100 * pes, s2_hmax     =  1e9 * pes,
+    s2_nsipmmin =    1      , s2_nsipmmax = 3000      ,
+    s2_ethr     =    0 * pes)
+
+rebin        = 4              # [M] "4 us time slices ... applying a rebinning factor of 4"
+rebin_method = stride         # [IC]
+sipm_charge_type = raw        # [IC]
+q_thr = 5 * pes               # [T] slice_reco_params Qthr = 5 pes
+
+global_reco_algo   = barycenter
+global_reco_params = dict(Qthr = 20 * pes)   # [T] global_reco_params Qthr = 20 pes, lm_radius = -1 (barycenter)
+same_peak = True              # [IC], [T] (esmeralda same_peak = True)
+
+corrections = dict(           # 3D Kr map from zemrude (full map); E(keV) = S2 / S0(voxel) * 41.55 keV
+    filename     = '@MAP3D@',
+    apply_temp   = False,     # simulation: no time variation
+    norm_method  = mean_region_anode,
+    norm_options = dict(x_low = -100, x_high = 100, y_low = -100, y_high = 100),
+    apply_z      = False)     # keep Z as drift time (our drift velocity is 1 mm/us)

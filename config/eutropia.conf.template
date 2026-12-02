@@ -1,0 +1,17 @@
+# eutropia: PSF from the Kr hits of sophronia_psf (all files of the run in one task).
+# The PSF is the average SiPM charge (normalised per event) vs the position relative to the event barycentre,
+# in z bins (diffusion grows with the drift) and (x, y) sectors.
+# Placeholders: @IN@ (glob) @OUT@ @DETECTOR_DB@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+event_range = all
+run_number  = 0
+detector_db = '@DETECTOR_DB@'
+
+xrange   = -100, 100            # mm, relative to the barycentre (SiPM pitch 15.55 mm)
+yrange   = -100, 100
+zbins    = 0, 300, 600, 900, 1200
+xsectors = -490, 0, 490         # 2 x 2 sectors over the plane
+ysectors = -490, 0, 490
+bin_size_xy = 2 * mm

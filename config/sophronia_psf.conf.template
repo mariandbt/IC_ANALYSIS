@@ -1,0 +1,38 @@
+# sophronia for the PSF (Kr point-like events -> one hit per SiPM, the whole S2 summed in one slice).
+# eutropia needs "penthesilea hits (1 SiPM per hit) integrated in time" (reco/psf_functions.hdst_psf_processing).
+# Placeholders: @IN@ @OUT@ @DETECTOR_DB@ @MAP@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+run_number  = 0
+detector_db = '@DETECTOR_DB@'
+print_mod   = 1000
+event_range = all
+
+drift_v = 1 * mm / mus
+
+s1_params = dict(
+    s1_nmin =   1      , s1_nmax =   1      ,
+    s1_emin =   0 * pes, s1_emax = 1e9 * pes,
+    s1_wmin =   0 * ns , s1_wmax = 1e6 * ns ,
+    s1_hmin =   0 * pes, s1_hmax = 1e9 * pes,
+    s1_ethr = 0.5 * pes)
+
+s2_params = dict(                       # one S2, as for the ICAROS map
+    s2_nmin     =   1      , s2_nmax     =     1    ,
+    s2_emin     =   0 * pes, s2_emax     =   1e9 * pes,
+    s2_wmin     =   0 * mus, s2_wmax     =  10 * ms ,
+    s2_hmin     =   0 * pes, s2_hmax     =   1e9 * pes,
+    s2_nsipmmin =   2      , s2_nsipmmax = 10000    ,
+    s2_ethr     = 0.5 * pes)
+
+rebin        = 100000      # all slices of the S2 summed into one: hits integrated in time
+rebin_method = stride
+sipm_charge_type = raw
+q_thr = 1 * pes            # keep the tails of the light spread (no SiPM dark counts in this simulation)
+
+global_reco_algo   = barycenter
+global_reco_params = dict(Qthr = 1 * pes)
+same_peak = True
+
+corrections = dict(filename = '@MAP@', apply_temp = False, norm_strat = kr)
