@@ -1,6 +1,6 @@
 #!/bin/bash
 # One IC city on one input file per array task.
-#   sbatch --array=1-40 slurm/run_city.slurm <detsim|hypathia|dorothea> <fibers|pmts> <sample>
+#   sbatch --array=1-40 slurm/run_city.slurm <detsim|hypathia|dorothea|sophronia|esmeralda> <fibers|pmts> <sample>
 # (./submit.sh prints this command with the right list of file indices.)
 # Run from the IC_ANALYSIS folder. qos=serial: 1-CPU jobs, up to 1000 running, 2 days max.
 # Job name: submit.sh sets <city>_<detector> (e.g. detsim_fibers); ic_city if you sbatch it directly.
@@ -44,7 +44,7 @@ OUT=${OUT_PATTERN//@I@/$U}
 [ -f "$OUT" ] && [ -z "${ICA_FORCE:-}" ] && { echo "task $i: $OUT exists, skipping"; exit 0; }
 mkdir -p "$OUT_DIR" work/configs
 CONF=work/configs/${SAMPLE}_${DET}_g${EL_GAIN}_${CITY}_${U}.conf      # kept for provenance (IC also stores it in the output)
-sed -e "s|@IN@|$IN|" -e "s|@OUT@|$OUT.part|" -e "s|@DETECTOR_DB@|$DB|" -e "s|@S2_TABLE@|$S2|" -e "s|@EL_GAIN@|$EL_GAIN|" -e "s|@EVENT_RANGE@|$ER|" \
+sed -e "s|@IN@|$IN|" -e "s|@OUT@|$OUT.part|" -e "s|@DETECTOR_DB@|$DB|" -e "s|@S2_TABLE@|$S2|" -e "s|@EL_GAIN@|$EL_GAIN|" -e "s|@EVENT_RANGE@|$ER|" -e "s|@MAP@|$MAP|" \
     config/$CITY.conf.template > "$CONF"
 echo "task $t (file $i, chunk ${c:-none}, events $ER): $CITY $DET  $IN -> $OUT  (IC $(git -C "$ICTDIR" rev-parse --short HEAD), node $(hostname))"
 

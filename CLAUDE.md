@@ -71,5 +71,7 @@ Fiber S1 in detsim is a placeholder (60 PMT S1 waveforms copied into 108 channel
 ## Notebooks (one per step; header cell says purpose, inputs, checks)
 00 inventory of all files and settings · 01 nexus inputs · 02 light tables (fiber/PMT ratio prediction) ·
 03 detsim waveforms (+ slim check) · 04 hypathia PMAPs · 05 dorothea Kr resolution · 06 Q_bb (skeleton) ·
-07 fiber S1 from nexus vs dark counts. `GAIN = 365` reads the 2025 outputs, `1050` the new ones.
+07 fiber S1 from nexus vs dark counts. 08 ICAROS Kr maps (e0 + lifetime per (x, y), fitted on the
+simulated Kr) · 09 sophronia 0nubb hits · 10 esmeralda: Q_bb with the IC chain (added 2026-12-02; `submit.sh` and
+`pipeline.sh` know sophronia/esmeralda, map from `$ICA_OUT|$ICA_STORE/icaros/<det>/g<gain>/<KR_SAMPLE>.map.h5`). `GAIN = 365` reads the 2025 outputs, `1050` the new ones.
 Executed copies: `sbatch slurm/run_notebook.slurm notebooks/<nb>` (ask first) → `work/executed/`.

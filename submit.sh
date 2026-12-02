@@ -1,7 +1,7 @@
 #!/bin/bash
 # Check what an IC step would do, and print (or run) the sbatch command.
 #
-#   ./submit.sh <detsim|hypathia|dorothea> <fibers|pmts> <sample> [first-last] [--chunks NxE] [--mem M] [--time T]
+#   ./submit.sh <detsim|hypathia|dorothea|sophronia|esmeralda> <fibers|pmts> <sample> [first-last] [--chunks NxE] [--mem M] [--time T]
 #               [--submit] [--force] [--after <jobid>]
 #
 # --chunks NxE: split each nexus file into N chunks of E events (e.g. 5x10000 for 50 000-event files).
@@ -42,13 +42,14 @@ echo "  input : $IN_PATTERN"
 echo "  output: $OUT_PATTERN"
 echo "  to run: ${#TODO[@]}   already done: ${#DONE[@]} ${DONE[*]:-}   missing input: ${#MISSING[@]} ${MISSING[*]:-}"
 [ ${#TODO[@]} = 0 ] && { echo "nothing to run"; exit 0; }
+case $CITY in sophronia|esmeralda) [ -f "$MAP" ] && echo "  map   : $MAP" || { echo "  map   : $MAP MISSING (run notebooks/08_icaros_map first)"; exit 1; };; esac
 
 U=${TODO[0]}; i=${U%_*}
 if [ "$NCH" -gt 1 ]; then c=${U#*_}; ER="$(( c * CHE )), $(( (c + 1) * CHE ))"; else ER=all; fi
 if [ "$CITY" = detsim ]; then in=${IN_PATTERN//@I@/$i}; else in=${IN_PATTERN//@I@/$U}; fi
 echo "---- config of unit $U (first lines) ----"
 sed -e "s|@IN@|$in|" -e "s|@OUT@|${OUT_PATTERN//@I@/$U}|" -e "s|@DETECTOR_DB@|$DB|" -e "s|@S2_TABLE@|$S2|" -e "s|@EL_GAIN@|$EL_GAIN|" \
-    -e "s|@EVENT_RANGE@|$ER|" config/$CITY.conf.template | grep -v '^\s*#' | grep -v '^\s*$' | head -8; echo "   ..."
+    -e "s|@EVENT_RANGE@|$ER|" -e "s|@MAP@|$MAP|" config/$CITY.conf.template | grep -v '^\s*#' | grep -v '^\s*$' | head -8; echo "   ..."
 
 # compress 1,2,3,5 -> 1-3,5
 ARRAY=$(printf "%s\n" "${TASKS[@]}" | awk 'NR==1{s=p=$1;next} $1==p+1{p=$1;next} {printf "%s%s,", s, (s==p?"":"-"p); s=p=$1} END{printf "%s%s\n", s, (s==p?"":"-"p)}')

@@ -1,0 +1,25 @@
+# esmeralda template (sophronia hits -> corrected hits + tracks + event summary).
+# Steps (cities/esmeralda.py): correct every hit with the ICAROS map at its own (x, y, z), drop hits beyond fiducial_r,
+# remove hits with Q < threshold and give their energy to the closest hits of the same slice, then paolina.
+# Placeholders: @IN@ @OUT@ @DETECTOR_DB@ @MAP@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+run_number  = 0
+detector_db = '@DETECTOR_DB@'
+print_mod   = 50
+event_range = all
+
+threshold  = 10 * pes      # hits below it are merged into neighbours (energy kept); study in 10
+same_peak  = True
+fiducial_r = 500 * mm      # keep every hit here: the fiducial cut is made on the event in 10
+
+paolina_params = dict(
+    vox_size         = [15 * mm, 15 * mm, 15 * mm],
+    strict_vox_size  = False,
+    energy_threshold = 10 * keV,
+    min_voxels       = 3,
+    blob_radius      = 21 * mm,
+    max_num_hits     = 100000)
+
+corrections = dict(filename = '@MAP@', apply_temp = False, norm_strat = kr)

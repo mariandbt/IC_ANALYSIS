@@ -1,0 +1,42 @@
+# sophronia template (0nubb PMaps -> hits), as NEXT does for extended tracks.
+# Per S2 slice, every SiPM with charge >= q_thr becomes a hit at that SiPM's (x, y); the slice energy is shared
+# among them in proportion to the charge (components.hit_builder). Corrections are applied again by esmeralda.
+# Placeholders: @IN@ @OUT@ @DETECTOR_DB@ @MAP@
+files_in    = '@IN@'
+file_out    = '@OUT@'
+compression = 'ZLIB4'
+run_number  = 0
+detector_db = '@DETECTOR_DB@'
+print_mod   = 50
+event_range = all
+
+drift_v = 1 * mm / mus
+
+# Loose selection: hypathia only looks for S1 at 99-101 us (detsim puts the decay at 100 us), so extra S1 peaks are
+# pieces of the same S1 (28 % of events have 2-3); IC takes the first one as t0 (z error <= ~1 mm).
+s1_params = dict(
+    s1_nmin =   1      , s1_nmax =   5      ,
+    s1_emin =   0 * pes, s1_emax = 1e9 * pes,
+    s1_wmin =   0 * ns , s1_wmax = 1e6 * ns ,
+    s1_hmin =   0 * pes, s1_hmax = 1e9 * pes,
+    s1_ethr = 0.5 * pes)
+
+# Several S2 peaks are normal for 0nubb (bremsstrahlung, X-rays): keep them all.
+s2_params = dict(
+    s2_nmin     =   1      , s2_nmax     =   100    ,
+    s2_emin     =   0 * pes, s2_emax     =   1e9 * pes,
+    s2_wmin     =   0 * mus, s2_wmax     =  10 * ms ,
+    s2_hmin     =   0 * pes, s2_hmax     =   1e9 * pes,
+    s2_nsipmmin =   1      , s2_nsipmmax = 10000    ,   # >= 1: IC cannot handle S2 peaks without SiPMs (empty ids)
+    s2_ethr     = 0.5 * pes)
+
+rebin        = 1           # slices of 1 us (Renner 2019 used 2 us)
+rebin_method = stride
+sipm_charge_type = raw
+q_thr = 5 * pes            # IC default; study in 09/10
+
+global_reco_algo   = barycenter
+global_reco_params = dict(Qthr = 1 * pes)
+same_peak = True
+
+corrections = dict(filename = '@MAP@', apply_temp = False, norm_strat = kr)   # kr: Ec in keV (41.5575 keV at e0)

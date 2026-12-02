@@ -13,11 +13,17 @@ ica_setup () {
     pmts)   DB=next100;       S2='$ICDIR/database/test_data/NEXT100_S2_LT.h5' ;;
     *) echo "detector must be fibers or pmts"; return 1;;
   esac
+  # ICAROS map (notebook 08) of the Kr run at the same gain: used by sophronia and esmeralda.
+  KR_SAMPLE=${ICA_KR_SAMPLE:-20250626_Next100_50Kev_ELoff_Kr}
+  MAP="$ICA_OUT/icaros/$DET/g$EL_GAIN/$KR_SAMPLE.map.h5"
+  [ -f "$ICA_STORE/icaros/$DET/g$EL_GAIN/$KR_SAMPLE.map.h5" ] && MAP="$ICA_STORE/icaros/$DET/g$EL_GAIN/$KR_SAMPLE.map.h5"
   case $CITY in
     detsim)   IN_PATTERN="$NEXUS_DIR/$SUB/${SAMPLE}_@I@.next.h5" ;;
     hypathia) IN_PATTERN="$(ica_root detsim)/detsim/$DET/g$EL_GAIN/${SAMPLE}_@I@.detsim.h5" ;;
     dorothea) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
-    *) echo "city must be detsim, hypathia or dorothea"; return 1;;
+    sophronia) IN_PATTERN="$(ica_root hypathia)/hypathia/$DET/g$EL_GAIN/${SAMPLE}_@I@.hypathia.h5" ;;
+    esmeralda) IN_PATTERN="$(ica_root sophronia)/sophronia/$DET/g$EL_GAIN/${SAMPLE}_@I@.sophronia.h5" ;;
+    *) echo "city must be detsim, hypathia, dorothea, sophronia or esmeralda"; return 1;;
   esac
   OUT_DIR="$ICA_OUT/$CITY/$DET/g$EL_GAIN"
   OUT_PATTERN="$OUT_DIR/${SAMPLE}_@I@.$CITY.h5"
