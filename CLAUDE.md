@@ -4,6 +4,8 @@ Marian's PhD (NEXT collaboration, 0νββ in Xe-136, high-pressure gas TPC). Thi
 NEXT-100 **WLS-fibers vs PMTs** simulation with Invisible Cities (IC), to compare the energy plane of
 fibers (108 channels) with the PMTs (60), with Kr-83m (41.5 keV) and 0νββ (Q_bb = 2458 keV).
 Read `README.md` for the layout. Work in English. Explain simply and step by step; don't overcomplicate.
+**Before any notebook work, read `notebooks/CONTEXT.md`**: the physics, what each notebook does, how the
+notebooks connect in the chain, and the guardrails that keep changes physical.
 
 ## Rules (Marian's, they override defaults)
 - **Never launch a cluster job without permission.** Before any `sbatch`/`srun`/`salloc`/`submit.sh --submit`
@@ -15,7 +17,10 @@ Read `README.md` for the layout. Work in English. Explain simply and step by ste
 - Never push. Marian commits herself (or with `/sess-wrapup` on her laptop). No Claude co-author lines.
 - Do not invent results or references. Mark your own estimates as estimates.
 - Don't run heavy work on the login node (`hyperion-login-01`); notebooks run on a compute node
-  (VS Code job `slurm/vscode.slurm`, kernel **IC_ANALYSIS (IC-3.8)**, which already has the env.sh paths).
+  (VS Code job `slurm/vscode.slurm`). Kernels: **IC_ANALYSIS (IC-3.8)** (Marian's IC fork, `env.sh`) for 00–10;
+  **IC_master (IC-3.13)** (upstream IC 939200b5 in `external/IC_master`, `env_master.sh`) for 11–12.
+  Both conda envs live in `/scratch/marian/envs/` (home has a file-count quota).
+- Never choose an IC/analysis setting yourself: cite a NEXT paper or config, or ask Marian.
 - `.bashrc` prints `module: command not found`: harmless.
 
 ## Sample names
@@ -28,6 +33,12 @@ Read `README.md` for the layout. Work in English. Explain simply and step by ste
 | 1 detsim | slim nexus file | 50 000 events/file → 5 chunks of 10 000 (`event_range`) | detsim: hits → electrons → drift → EL light → waveforms | `<sample>_<i>_<c>.detsim.h5` |
 | 2 hypathia | detsim output | same chunks | hypathia: S1/S2 peak finding | `.hypathia.h5` (PMAPs) |
 | 3 dorothea | hypathia output | same chunks | dorothea: Kr point reconstruction | `.dorothea.h5` (kDST) → `05_dorothea_kr` |
+| 3' dorothea_n100 | Kr hypathia | same chunks | upstream dorothea, barycentre from SiPMs ≥ 10 pe | `.dorothea_n100.h5` |
+| 4' zemrude | dorothea_n100 (one S1-S2 pair, `tools/kdst_single_pair.py`) | all files | `tools/zemrude.sh <det> <full\|half>`: 3D Kr map (x, y, drift time) | `zemrude_n100/<det>/g1050/<KR>.map3d.h5` (100×100×10, all files), `.map3dA.h5` (50×50×10, even files) |
+| 5' sophronia_n100 | 0νββ hypathia | one file per task | upstream sophronia, 4 µs slices, hits SiPMs ≥ 5 pes, corrected with `map3d` | `.sophronia_n100.h5` → `12_qbb_n100` |
+
+Steps with `'` (`*_n100`) are the final NEXT-100 reconstruction; `pipeline.sh` sources `env_master.sh` for them.
+Simulation (0–2) is shared by both chains. Old chain on the 0νββ: sophronia → esmeralda with the ICAROS 2D map (08–10).
 
 Outputs (since 2026-11-25): `<root>/<city>/<fibers|pmts>/g<EL_GAIN>/<sample>_<i>[_<c>].<city>.h5`, root = `$ICA_OUT`
 (/scratch, jobs write) or `$ICA_STORE` (/data, after `tools/store.sh`). `g365/` = copies of the 2025 runs. See README.
@@ -49,15 +60,21 @@ to 10 bar), lifetime 12 ms. The 2025 runs used gain 365 and IC-default diffusion
 2025 fibers Kr result (reproduced): 3.84 % FWHM after lifetime correction, τ = 12.44 ms, 5165 events, R < 30 mm.
 Fiber S1 in detsim is a placeholder (60 PMT S1 waveforms copied into 108 channels): see 03 and 07.
 
-## Status (2026-11-21)
-- Job 0 done (jobs 8049441, 8065923): all 40 slim files in `/data/marian/s2simulation/Kr_slim/` (2.9 GB, all checks
-  passed, 50 000 events each). `samples.sh` points the 50Kev sample at `Kr_slim`.
-- Detsim test done (2026-11-21 check): fibers 8066025 = 4 h 25 min, 1.52 GB peak; PMTs 8066026 = 1 h 06 min,
-  1.42 GB peak (1 CPU, 4 GB asked, 99 % CPU). Each output has 10 000 events = nexus events 0-9999 (fibers 251 MB,
-  PMTs 205 MB). Output `evt_number` = 7 x nexus event_id: normal IC (max_subevt = ceil(max_time/buffer_length) = 7).
-- Full detsim LAUNCHED 2026-11-21: fibers 8100528, PMTs 8100529 (array 2-200). Command: `./submit.sh detsim <fibers|pmts> 20250626_Next100_50Kev_ELoff_Kr --chunks 5x10000
-  --mem 4G --time 12:00:00` (dry run; array 2-200, task 1 already done). submit.sh now has `--chunks NxE`, `--mem`,
-  `--time`; use the same `--chunks` for hypathia/dorothea. Ask Marian before `--submit`.
+## Status (2026-12-04)
+- The whole pipeline is DONE for both detectors at gain 1050 (Kr 2 M decays: detsim → hypathia → dorothea_n100 →
+  zemrude; 0νββ 42 × 300 events: detsim → hypathia → sophronia_n100). Outputs copied to /data.
+- Final results: Kr 41.5 keV, R < 400 mm, half map on odd files: fibers 3.24 %, PMTs 3.57 % FWHM (11).
+  Q_bb (Maneiro2026 cuts): fibers 0.592 ± 0.005 %, PMTs 0.704 ± 0.009 % FWHM (12). These numbers are in the thesis
+  draft: if a change moves them, tell Marian and write the new value in the notebook's Notes cell.
+- 2026-12-04 specks: ~0.6 % of the Gaussian-fit voxels failed (IC gauss_seed starts at the midpoint of the voxel range;
+  tools/speck_check.py). Maps rebuilt with zemrude fit_function = median (`FIT=median tools/zemrude.sh`, files `*_med.h5`),
+  0nubb rerun as `sophronia_n100med`; since 2026-12-08 notebooks 11 and 12 use the median maps (Gaussian-map versions kept as `11_*_gaussian.ipynb`, `12_*_gaussian.ipynb`).
+  Median-map results: Kr R < 400 half map 3.21 / 3.54 %; Q_bb 0.549 +- 0.005 / 0.652 +- 0.008 % (fibers / PMTs).
+  Marian has not yet approved switching the thesis numbers; the Gaussian-map outputs are kept.
+- Marian is now writing the thesis chapter; notebook work is mostly plots (fits, splitting, units, style).
+- Technical facts still useful: `submit.sh` has `--chunks NxE`, `--mem`, `--time` (Kr runs used `--chunks 5x10000`).
+  Detsim output `evt_number` = 7 × nexus event_id (normal IC, max_subevt = 7). Kr event numbers repeat across
+  files: unique id = event + (file×10 + chunk)×1e6.
 - 2026-11-25: layout changed to `<city>/<det>/g<gain>/` (Marian's choice); all gain-1050 outputs moved on /data,
   2025 outputs copied to `g365/`. `pipeline.sh` reads the previous step from /data when stored there; `submit.sh`
   counts outputs already on /data as done. Notebooks: one "change only this cell" (`SAMPLE`, `GAIN`, `FILE`, `CHUNK`),
@@ -69,9 +86,9 @@ Fiber S1 in detsim is a placeholder (60 PMT S1 waveforms copied into 108 channel
 - Job names: `<city>_<detector>` from submit.sh (e.g. `detsim_fibers`), `slim_nexus`, `notebook`, `vscode`.
 
 ## Notebooks (one per step; header cell says purpose, inputs, checks)
-00 inventory of all files and settings · 01 nexus inputs · 02 light tables (fiber/PMT ratio prediction) ·
-03 detsim waveforms (+ slim check) · 04 hypathia PMAPs · 05 dorothea Kr resolution · 06 Q_bb (skeleton) ·
-07 fiber S1 from nexus vs dark counts. 08 ICAROS Kr maps (e0 + lifetime per (x, y), fitted on the
-simulated Kr) · 09 sophronia 0nubb hits · 10 esmeralda: Q_bb with the IC chain (added 2026-12-02; `submit.sh` and
-`pipeline.sh` know sophronia/esmeralda, map from `$ICA_OUT|$ICA_STORE/icaros/<det>/g<gain>/<KR_SAMPLE>.map.h5`). `GAIN = 365` reads the 2025 outputs, `1050` the new ones.
+Full description, physics and guardrails: `notebooks/CONTEXT.md`.
+00 inventory · 01 nexus inputs · 02 light tables · 03 detsim · 04 hypathia · 05 dorothea Kr (2D, lifetime fit) ·
+06 Q_bb simplified + true-position limit · 07 fiber S1 vs dark counts · 08 ICAROS 2D map · 09 sophronia hits ·
+10 esmeralda Q_bb · 11 Kr 3D map validation (zemrude, half vs full map) · 12 Q_bb with the NEXT-100 method.
+`GAIN = 365` reads the 2025 outputs, `1050` the new ones.
 Executed copies: `sbatch slurm/run_notebook.slurm notebooks/<nb>` (ask first) → `work/executed/`.

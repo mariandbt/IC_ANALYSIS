@@ -2,6 +2,8 @@
 #  - files_in: our dorothea_n100 kDSTs filtered to one S1-S2 pair (NEXT-100 Kr paper; tools/kdst_single_pair.py)
 #  - xy_nbins 100, dt_nbins 10: Maneiro2026 ("100 x 100 x 10 bins"); same as zemrude_mc. Validation maps (half of
 #    the Kr files) use xy_nbins 50 (Marian's choice: ~15 events per voxel per half at 100 x 100 x 10)
+#  - fit_function @FIT@: gaussian as zemrude_mc; median (2026-12-04, Marian) because IC gauss_seed starts the fit at the
+#    midpoint of each voxel range, so one far event makes the fit fail (specks, tools/speck_check.py)
 #  - min_events 25 (zemrude_mc: 40): Marian's choice, ~25 events per voxel with our 1.9 M Kr events (NEXT-100 data ~30)
 #  - norm_method mean_region_anode, +-100 mm: closest IC option to Maneiro2026 (first z slice, R < 100 mm);
 #    the keV energy does not depend on it (E = S2 / S0(voxel) * 41.55 keV)
@@ -39,7 +41,7 @@ dt_range     = (20, 1187)   # same physical range as Maneiro2026 (anode to catho
 xy_nbins     = @XY_NBINS@
 dt_nbins     = 10
 S2e_range    = (@S2E_LOW@, @S2E_HIGH@)
-fit_function = gaussian
+fit_function = @FIT@   # gaussian (zemrude_mc) or median: median chosen 2026-12-04 (Marian) after failed Gaussian fits in ~0.6 % of voxels (specks), see tools/speck_check.py
 min_events   = 25
 nbins        = 100
 # ------ Time evolution parameters (zemrude_mc, except dtbins_dv) ------

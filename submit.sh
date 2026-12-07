@@ -43,7 +43,7 @@ echo "  output: $OUT_PATTERN"
 echo "  to run: ${#TODO[@]}   already done: ${#DONE[@]} ${DONE[*]:-}   missing input: ${#MISSING[@]} ${MISSING[*]:-}"
 [ ${#TODO[@]} = 0 ] && { echo "nothing to run"; exit 0; }
 case $CITY in sophronia|esmeralda|beersheba|sophronia_psf) [ -f "$MAP" ] && echo "  map   : $MAP" || { echo "  map   : $MAP MISSING (run notebooks/08_icaros_map first)"; exit 1; };; esac
-[ "$CITY" = sophronia_n100 ] && { [ -f "$MAP3D" ] && echo "  map3d : $MAP3D" || { echo "  map3d : $MAP3D MISSING (tools/zemrude.sh <det> full)"; exit 1; }; }
+[[ "$CITY" == sophronia_n100* ]] && { [ -f "$MAP3D" ] && echo "  map3d : $MAP3D" || { echo "  map3d : $MAP3D MISSING (tools/zemrude.sh <det> full)"; exit 1; }; }
 [ "$CITY" = beersheba ] && { [ -f "$PSF" ] && echo "  psf   : $PSF" || { echo "  psf   : $PSF MISSING (run eutropia first, tools/eutropia.sh)"; exit 1; }; }
 
 U=${TODO[0]}; i=${U%_*}
